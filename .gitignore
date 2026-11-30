@@ -6,7 +6,6 @@ __pycache__/
 venv/
 .env
 .tokensave
-/docs
 
 # stack.env and .env hold local config — only the .example files are tracked
 stack.env

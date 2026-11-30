@@ -5,7 +5,9 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/gfsolone/transmissioncleaner)](https://hub.docker.com/r/gfsolone/transmissioncleaner)
 [![GitHub license](https://img.shields.io/github/license/gioxx/TransmissionCleaner)](LICENSE)
 
-Automated cleanup for one or more [Transmission](https://transmissionbt.com/) instances. Removes torrents that have been seeding (or are stopped) for longer than a configurable number of days, optionally enforcing a minimum upload ratio before deletion. Ships as a Docker container with a built-in web dashboard, scheduled runs, and multi-channel notifications.
+Automated cleanup for one or more [Transmission](https://transmissionbt.com/) instances. Removes torrents, **together with their downloaded data**, that have been seeding (or are stopped) for longer than a configurable number of days, optionally enforcing a minimum upload ratio before deletion. Ships as a Docker container with a built-in web dashboard, scheduled runs, and multi-channel notifications.
+
+Website and documentation: **https://transmission-cleaner.gxware.org**
 
 ---
 
@@ -35,7 +37,7 @@ docker pull gfsolone/transmissioncleaner:latest
 
 - **Multi-server** — monitor and clean multiple Transmission instances from a single container
 - **Rule-based deletion** — age threshold + optional minimum ratio + completeness guard (incomplete downloads are never touched)
-- **Scheduled runs** — any cron expression, default `50 7 * * 3` (every Wednesday at 07:50)
+- **Scheduled runs** — any cron expression, default `0 6 * * *` (every day at 06:00)
 - **Web dashboard** — live torrent table with delete/keep badges, countdown to next run, last-run log
 - **Dry-run mode** — preview what *would* be deleted without touching anything, both via env var and from the UI
 - **Notifications** — Telegram, [Resend](https://resend.com) and SMTP, independently enabled, sent in parallel
@@ -166,7 +168,7 @@ docker run -d \
   -p 8080:8080 \
   -e TRANSMISSION_SERVERS='[{"name":"Home","host":"192.168.1.10","port":9091,"user":"admin","password":"s3cr3t"}]' \
   -e DAYS_TO_WAIT=10 \
-  -e CLEANUP_SCHEDULE="50 7 * * 3" \
+  -e CLEANUP_SCHEDULE="0 6 * * *" \
   -e TZ="Europe/Rome" \
   transmission-cleaner:latest
 ```
@@ -196,7 +198,7 @@ services:
       SERVERS_FILE: "/config/servers.json"
       DAYS_TO_WAIT: "10"
       MIN_RATIO: "0"
-      CLEANUP_SCHEDULE: "50 7 * * 3"
+      CLEANUP_SCHEDULE: "0 6 * * *"
       TZ: "Europe/Rome"
       DRY_RUN: "false"
       NOTIFY_ALWAYS: "false"
@@ -282,7 +284,7 @@ TRANSMISSION_SERVERS=[{"name":"Home","host":"192.168.1.10","port":9091,"user":"a
 |---|---|---|
 | `DAYS_TO_WAIT` | `10` | Delete torrents that have been seeding/stopped for at least this many days |
 | `MIN_RATIO` | `0` | Minimum upload ratio required before deletion. `0` disables this check |
-| `CLEANUP_SCHEDULE` | `50 7 * * 3` | Cron expression for the automatic run |
+| `CLEANUP_SCHEDULE` | `0 6 * * *` | Cron expression for the automatic run |
 | `TZ` | `UTC` | IANA timezone (e.g. `Europe/Rome`) the cron schedule and displayed times are evaluated in. Without this, the container defaults to UTC and `CLEANUP_SCHEDULE`/"Next run" will silently be off from your local time |
 | `DRY_RUN` | `false` | If `true`, log what would be deleted without actually deleting anything |
 
@@ -293,11 +295,14 @@ TRANSMISSION_SERVERS=[{"name":"Home","host":"192.168.1.10","port":9091,"user":"a
 3. Torrent age ≥ `DAYS_TO_WAIT`
 4. If `MIN_RATIO > 0`: upload ratio ≥ `MIN_RATIO`
 
+> **Warning** — a torrent that meets the criteria is removed from Transmission **and its downloaded data is deleted from disk**. Move anything you want to keep out of the download folder, and use a dry run to check what a run would remove.
+
 **Cron schedule examples:**
 
 | Expression | Meaning |
 |---|---|
-| `50 7 * * 3` | Every Wednesday at 07:50 (default) |
+| `0 6 * * *` | Every day at 06:00 (default) |
+| `50 7 * * 3` | Every Wednesday at 07:50 |
 | `0 3 * * *` | Every day at 03:00 |
 | `0 6 * * 1` | Every Monday at 06:00 |
 | `0 */6 * * *` | Every 6 hours |
