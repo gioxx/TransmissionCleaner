@@ -2,14 +2,13 @@
 <html lang="en">
 <head>
   {% include "_head.html" %}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/static/fonts/fonts.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          fontFamily: { sans: ['Inter Variable', 'Inter', 'sans-serif'], mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'monospace'] },
         }
       }
     }
