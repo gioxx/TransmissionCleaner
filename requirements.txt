@@ -1,7 +1,7 @@
 fastapi>=0.165.1
 uvicorn[standard]>=0.56.0
 transmission-rpc>=7.0.12
-apscheduler>=3.11.3
+apscheduler>=3.11.4
 jinja2>=3.1.6
 python-multipart>=0.0.34
 httpx>=0.29.0
