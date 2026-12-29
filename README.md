@@ -447,6 +447,12 @@ The dashboard is served at `http://your-host:8080` and auto-refreshes every 60 s
 
 **Rows highlighted in red** will be deleted on the next automatic run (or immediately if you click *Run cleanup now*).
 
+### External requests
+
+The dashboard and history pages load Tailwind CSS from `cdn.tailwindcss.com`. The browser contacts that server directly, so it receives your IP address and user agent. Without internet access the pages still work, but lose most of their styling.
+
+Fonts are served by the container itself. The page footer carries the same notice.
+
 ### Manual controls
 
 | Button | Action |
